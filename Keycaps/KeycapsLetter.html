@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keycaps Letter</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.25s ease, color 0.25s ease;
+            color: #111827;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .typing-area {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 90px;
+            max-width: 90vw;
+            padding: 20px 28px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 10px 30px rgba(17, 24, 39, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        #typed-output {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-width: 20px;
+            min-height: 64px;
+            max-width: min(80vw, 1000px);
+            align-content: flex-start;
+        }
+
+        #typed-output img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12));
+            transition: transform 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
+            cursor: pointer;
+        }
+
+        #typed-output .space-cap {
+            width: 92px !important;
+            height: 48px !important;
+            flex: 0 0 auto;
+        }
+
+        #typed-output .space-gap {
+            display: inline-block;
+            width: 18px;
+            height: 1px;
+            flex: 0 0 auto;
+            pointer-events: none;
+        }
+
+        #typed-output img:hover {
+            transform: translateY(-4px) scale(1.06);
+            filter: drop-shadow(0 10px 12px rgba(17, 24, 39, 0.18));
+        }
+
+        .line-break {
+            flex-basis: 100%;
+            width: 100%;
+            height: 0;
+        }
+
+        .insertion-point {
+            display: inline-block;
+            width: 3px;
+            height: 46px;
+            background: #111827;
+            border-radius: 999px;
+            box-shadow: 0 0 8px rgba(17, 24, 39, 0.2);
+            animation: blink 1s step-end infinite;
+            margin: 0 2px;
+            flex: 0 0 auto;
+            align-self: center;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .add-more-btn {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: none;
+            background: transparent;
+            box-shadow: none;
+            cursor: pointer;
+            z-index: 1003;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .add-more-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .add-more-btn:active {
+            transform: scale(0.98);
+        }
+
+        .add-more-btn img {
+            width: 72px;
+            height: 72px;
+            display: block;
+            object-fit: contain;
+            transition: transform 0.25s ease;
+        }
+
+        .add-more-btn:hover img {
+            transform: rotate(90deg) scale(1.08);
+            animation: pulse 0.45s ease;
+        }
+
+        .side-panel {
+            position: fixed;
+            top: 18px;
+            left: 96px;
+            width: 280px;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(17, 24, 39, 0.08);
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+            padding: 16px 14px;
+            backdrop-filter: blur(10px);
+            transform: translateX(-18px);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            z-index: 1002;
+        }
+
+        .side-panel.open {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .panel-title {
+            margin: 0 0 12px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .theme-swatches {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .swatch {
+            width: 100%;
+            height: 32px;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .swatch:hover {
+            transform: translateY(-1px);
+        }
+
+        .swatch.active {
+            border-color: #111827;
+        }
+
+        .custom-controls {
+            display: grid;
+            gap: 10px;
+        }
+
+        .input-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: #111827;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .input-row input[type="color"] {
+            width: 100%;
+            height: 40px;
+            border: none;
+            background: transparent;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .input-row input[type="file"] {
+            font-size: 12px;
+            width: 100%;
+            color: #111827;
+        }
+
+        .reset-btn,
+        .save-btn {
+            margin-top: 6px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(17, 24, 39, 0.9);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .reset-btn:hover,
+        .save-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .reset-btn:active,
+        .save-btn:active {
+            transform: scale(0.98);
+        }
+
+        .floating-clear {
+            position: fixed;
+            right: 26px;
+            bottom: 26px;
+            border: none;
+            border-radius: 999px;
+            background: rgba(17, 24, 39, 0.9);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 12px 18px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(17, 24, 39, 0.18);
+            z-index: 1001;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .floating-clear:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px rgba(17, 24, 39, 0.2);
+        }
+
+        .floating-clear:active {
+            transform: scale(0.98);
+        }
+
+        .sound-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+            color: #111827;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 42px;
+            height: 24px;
+            border-radius: 999px;
+            background: rgba(17, 24, 39, 0.2);
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 2px 8px rgba(17, 24, 39, 0.2);
+            transition: transform 0.2s ease;
+        }
+
+        .toggle-switch.on {
+            background: rgba(59, 130, 246, 0.85);
+        }
+
+        .toggle-switch.on::after {
+            transform: translateX(18px);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="typing-area" aria-live="polite">
+        <div id="typed-output"></div>
+    </div>
+
+    <aside class="side-panel" id="sidePanel" aria-label="Theme controls">
+        <h2 class="panel-title">Customize</h2>
+
+        <div class="theme-swatches" aria-label="Background themes">
+            <button class="swatch active" type="button" data-theme="light" style="background: #f5f5f5;" aria-label="Light theme"></button>
+            <button class="swatch" type="button" data-theme="dark" style="background: #111827;" aria-label="Dark theme"></button>
+            <button class="swatch" type="button" data-theme="sunset" style="background: linear-gradient(135deg, #f6d365, #fda085);" aria-label="Sunset theme"></button>
+            <button class="swatch" type="button" data-theme="ocean" style="background: linear-gradient(135deg, #4facfe, #00f2fe);" aria-label="Ocean theme"></button>
+        </div>
+
+        <div class="custom-controls">
+            <label class="input-row">
+                <span>Background color</span>
+                <input id="bgColorPicker" type="color" value="#f5f5f5" />
+            </label>
+
+            <label class="input-row">
+                <span>Background image</span>
+                <input id="bgImageInput" type="file" accept="image/*" />
+            </label>
+
+            <button class="reset-btn" type="button" id="resetButton">Reset</button>
+            <button class="save-btn" type="button" id="saveButton">Save PNG</button>
+
+            <div class="sound-toggle">
+                <span>Sound</span>
+                <div class="toggle-switch on" id="soundToggle" aria-label="Toggle sound" role="switch" aria-checked="true"></div>
+            </div>
+        </div>
+    </aside>
+
+    <button class="floating-clear" type="button" id="clearButton">Clear</button>
+
+    <button class="add-more-btn" type="button" aria-label="Add more" id="togglePanelBtn">
+        <img src="plus_keycap.png" alt="Add more icon">
+    </button>
+
+    <script>
+        const output = document.getElementById('typed-output');
+        const togglePanelBtn = document.getElementById('togglePanelBtn');
+        const sidePanel = document.getElementById('sidePanel');
+        const bgColorPicker = document.getElementById('bgColorPicker');
+        const bgImageInput = document.getElementById('bgImageInput');
+        const resetButton = document.getElementById('resetButton');
+        const saveButton = document.getElementById('saveButton');
+        const clearButton = document.getElementById('clearButton');
+        const soundToggle = document.getElementById('soundToggle');
+        const keyClickSound = new Audio('click_keycap.mp3');
+        const charList = [];
+        const imageCache = new Map();
+        let insertionIndex = 0;
+        let soundEnabled = true;
+
+        togglePanelBtn.addEventListener('click', function () {
+            sidePanel.classList.toggle('open');
+        });
+
+        const themeMap = {
+            light: '#f5f5f5',
+            dark: '#111827',
+            sunset: 'linear-gradient(135deg, #f6d365, #fda085)',
+            ocean: 'linear-gradient(135deg, #4facfe, #00f2fe)'
+        };
+
+        document.querySelectorAll('.swatch').forEach(function (swatch) {
+            swatch.addEventListener('click', function () {
+                document.querySelectorAll('.swatch').forEach(function (btn) {
+                    btn.classList.toggle('active', btn === swatch);
+                });
+
+                const theme = swatch.dataset.theme;
+                const value = themeMap[theme];
+                document.body.style.background = value;
+                document.body.style.backgroundImage = '';
+                bgImageInput.value = '';
+            });
+        });
+
+        bgColorPicker.addEventListener('input', function () {
+            document.body.style.background = bgColorPicker.value;
+            document.body.style.backgroundImage = '';
+            document.querySelectorAll('.swatch').forEach(function (btn) {
+                btn.classList.remove('active');
+            });
+        });
+
+        bgImageInput.addEventListener('change', function (event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.body.style.backgroundImage = `url('${e.target.result}')`;
+                document.body.style.backgroundColor = '#1f2937';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        resetButton.addEventListener('click', function () {
+            clearAllKeycaps();
+        });
+
+        saveButton.addEventListener('click', function () {
+            exportTypedKeycapsAsPng();
+        });
+
+        clearButton.addEventListener('click', function () {
+            clearAllKeycaps();
+        });
+
+        function clearAllKeycaps() {
+            charList.length = 0;
+            insertionIndex = 0;
+            renderKeycaps();
+            document.body.style.background = '#f5f5f5';
+            document.body.style.backgroundImage = '';
+            bgColorPicker.value = '#f5f5f5';
+            bgImageInput.value = '';
+            document.querySelectorAll('.swatch').forEach(function (btn) {
+                btn.classList.toggle('active', btn.dataset.theme === 'light');
+            });
+        }
+
+        soundToggle.addEventListener('click', function () {
+            soundEnabled = !soundEnabled;
+            soundToggle.classList.toggle('on', soundEnabled);
+            soundToggle.setAttribute('aria-checked', String(soundEnabled));
+        });
+
+        function playKeyTone() {
+            if (!soundEnabled) return;
+
+            const audio = keyClickSound.cloneNode();
+            audio.volume = 0.6;
+            audio.play().catch(function () {
+                // Ignore autoplay restrictions until the user interacts with the page.
+            });
+        }
+
+        function loadImage(src) {
+            if (!src) return Promise.resolve(null);
+            if (imageCache.has(src)) return Promise.resolve(imageCache.get(src));
+
+            return new Promise(function (resolve, reject) {
+                const img = new Image();
+                img.onload = function () {
+                    imageCache.set(src, img);
+                    resolve(img);
+                };
+                img.onerror = function () {
+                    reject(new Error('Failed to load image: ' + src));
+                };
+                img.src = src;
+            });
+        }
+
+        function exportTypedKeycapsAsPng() {
+            const outputEl = document.getElementById('typed-output');
+            if (!outputEl || !outputEl.children.length) return null;
+
+            const nodes = Array.from(outputEl.children).filter(function (node) {
+                return !node.classList.contains('insertion-point');
+            });
+
+            if (!nodes.length) return null;
+
+            const padding = 28;
+            const lineHeight = 64;
+            let currentX = padding;
+            let currentY = padding;
+            let lineCount = 1;
+            let maxWidth = 0;
+
+            const measureNodes = function () {
+                currentX = padding;
+                currentY = padding;
+                lineCount = 1;
+                maxWidth = 0;
+
+                nodes.forEach(function (node) {
+                    if (node.classList.contains('line-break')) {
+                        lineCount += 1;
+                        currentX = padding;
+                        currentY += lineHeight;
+                        maxWidth = Math.max(maxWidth, currentX);
+                        return;
+                    }
+
+                    if (node.classList.contains('space-gap')) {
+                        currentX += 18;
+                        maxWidth = Math.max(maxWidth, currentX);
+                        return;
+                    }
+
+                    if (node.tagName === 'IMG') {
+                        currentX += 52;
+                        maxWidth = Math.max(maxWidth, currentX);
+                    }
+                });
+
+                maxWidth = Math.max(maxWidth, currentX);
+            };
+
+            measureNodes();
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const width = Math.max(120, maxWidth + padding);
+            const height = Math.max(120, lineCount * lineHeight + padding);
+
+            canvas.width = width;
+            canvas.height = height;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+
+            let x = padding;
+            let y = padding;
+            let lineIndex = 0;
+
+            nodes.forEach(function (node) {
+                if (node.classList.contains('line-break')) {
+                    lineIndex += 1;
+                    x = padding;
+                    y = padding + lineIndex * lineHeight;
+                    return;
+                }
+
+                if (node.classList.contains('space-gap')) {
+                    x += 18;
+                    return;
+                }
+
+                if (node.tagName === 'IMG') {
+                    ctx.drawImage(node, x, y, 48, 48);
+                    x += 52;
+                }
+            });
+
+            const dataUrl = canvas.toDataURL('image/png');
+
+            try {
+                const popup = window.open('', '_blank');
+                if (popup) {
+                    popup.document.write('<html><head><title>Keycaps Export</title></head><body style="margin:0;display:grid;place-items:center;height:100vh;background:#f5f5f5;"><img src="' + dataUrl + '" style="max-width:100%;max-height:100%;object-fit:contain;" /></body></html>');
+                    popup.document.close();
+                }
+            } catch (error) {
+                // Ignore popup blocking fallback issues.
+            }
+
+            try {
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = 'keycaps-export.png';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            } catch (error) {
+                // Download attempt failed; the image is still opened in a new tab above.
+            }
+
+            return dataUrl;
+        }
+
+        window.exportTypedKeycapsAsPng = exportTypedKeycapsAsPng;
+
+        const keycapMap = {
+            ' ': 'space',
+            'Tab': 'tab',
+            'Enter': 'enter',
+            'Backspace': 'backspace',
+            'Delete': 'delete',
+            'Escape': 'esc',
+            'CapsLock': 'caps_lock',
+            'ArrowUp': 'arrow_up',
+            'ArrowDown': 'arrow_down',
+            'ArrowLeft': 'arrow_left',
+            'ArrowRight': 'arrow_right',
+            'Shift': 'left_shift',
+            'Control': 'ctrl_left',
+            'Alt': 'alt_left',
+            '`': 'grave_tilde',
+            '~': 'grave_tilde',
+            '1': '1',
+            '!': '1',
+            '2': '2',
+            '@': '2',
+            '3': '3',
+            '#': '3',
+            '4': '4',
+            '$': '4',
+            '5': '5',
+            '%': '5',
+            '6': '6',
+            '^': '6',
+            '7': '7',
+            '&': '7',
+            '8': '8',
+            '*': '8',
+            '9': '9_left_parenthesis',
+            '(': '9_left_parenthesis',
+            '0': '0',
+            ')': '0',
+            '-': 'minus_underscore',
+            '_': 'minus_underscore',
+            '=': 'equals_plus',
+            '+': 'equals_plus',
+            '[': 'left_bracket',
+            '{': 'left_bracket',
+            ']': 'right_bracket',
+            '}': 'right_bracket',
+            '\\': 'backslash',
+            '|': 'backslash',
+            ';': 'semicolon_colon',
+            ':': 'semicolon_colon',
+            "'": 'apostrophe_quote',
+            '"': 'apostrophe_quote',
+            ',': 'comma_less_than',
+            '<': 'comma_less_than',
+            '.': 'period_greater_than',
+            '>': 'period_greater_than',
+            '/': 'slash_question',
+            '?': 'slash_question'
+        };
+
+        function getKeycapFileName(key, code, shiftKey) {
+            if (key === ' ' || key === 'Spacebar' || code === 'Space') return 'space';
+            if (key.length === 1 && /[a-z]/i.test(key)) return key.toLowerCase();
+            if (key in keycapMap) return keycapMap[key];
+            if (code && code.startsWith('Key')) return code.replace('Key', '').toLowerCase();
+            return null;
+        }
+
+        function renderKeycaps() {
+            output.innerHTML = '';
+
+            const cursor = document.createElement('div');
+            cursor.className = 'insertion-point';
+            cursor.setAttribute('aria-label', 'Insertion point');
+
+            for (let i = 0; i < charList.length; i++) {
+                if (i === insertionIndex) {
+                    output.appendChild(cursor.cloneNode(true));
+                }
+
+                const token = charList[i];
+
+                if (token === 'space') {
+                    const spacer = document.createElement('span');
+                    spacer.className = 'space-gap';
+                    spacer.setAttribute('aria-label', 'space');
+                    output.appendChild(spacer);
+                    continue;
+                }
+
+                if (token === 'enter') {
+                    const lineBreak = document.createElement('div');
+                    lineBreak.className = 'line-break';
+                    output.appendChild(lineBreak);
+                    continue;
+                }
+
+                const img = document.createElement('img');
+                img.src = `keycaps_individual/${token}.png`;
+                img.alt = token;
+                img.title = token;
+                img.addEventListener('mousedown', function () {
+                    animateKeyPress(img);
+                    playKeyTone();
+                });
+                output.appendChild(img);
+            }
+
+            if (insertionIndex === charList.length) {
+                output.appendChild(cursor.cloneNode(true));
+            }
+        }
+
+        function insertKeycap(keyName) {
+            if (!keyName) return;
+            charList.splice(insertionIndex, 0, keyName);
+            insertionIndex += 1;
+            renderKeycaps();
+            playKeyTone();
+        }
+
+        function animateKeyPress(element) {
+            element.style.transform = 'translateY(2px) scale(0.96)';
+            element.style.filter = 'drop-shadow(0 2px 4px rgba(15, 23, 42, 0.18))';
+
+            setTimeout(function () {
+                element.style.transform = '';
+                element.style.filter = '';
+            }, 110);
+        }
+
+        function deleteBeforeCursor() {
+            if (insertionIndex > 0) {
+                const removed = charList[insertionIndex - 1];
+                charList.splice(insertionIndex - 1, 1);
+                insertionIndex -= 1;
+
+                if (removed === 'enter') {
+                    const previous = charList[insertionIndex - 1];
+                    if (previous && previous === 'enter') {
+                        insertionIndex = Math.max(0, insertionIndex - 1);
+                    }
+                }
+
+                renderKeycaps();
+            }
+        }
+
+        function deleteAfterCursor() {
+            if (insertionIndex < charList.length) {
+                charList.splice(insertionIndex, 1);
+                renderKeycaps();
+            }
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.ctrlKey || event.metaKey) {
+                return;
+            }
+
+            const isSpaceKey = event.code === 'Space' || event.key === ' ' || event.key === 'Spacebar';
+            const keyName = getKeycapFileName(event.key, event.code, event.shiftKey);
+
+            if (isSpaceKey) {
+                event.preventDefault();
+                insertKeycap('space');
+                return;
+            }
+
+            if (event.key === 'Tab') {
+                event.preventDefault();
+                insertKeycap('tab');
+                return;
+            }
+
+            if (event.key === 'Backspace') {
+                event.preventDefault();
+                deleteBeforeCursor();
+                return;
+            }
+
+            if (event.key === 'Delete') {
+                event.preventDefault();
+                deleteAfterCursor();
+                return;
+            }
+
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                insertionIndex = Math.max(0, insertionIndex - 1);
+                renderKeycaps();
+                return;
+            }
+
+            if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                insertionIndex = Math.min(charList.length, insertionIndex + 1);
+                renderKeycaps();
+                return;
+            }
+
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                insertKeycap('enter');
+                return;
+            }
+
+            if (event.key === 'Shift' || event.key === 'Alt' || event.key === 'Control' || event.key === 'CapsLock' || event.key === 'Escape') {
+                return;
+            }
+
+            if (keyName) {
+                event.preventDefault();
+                insertKeycap(keyName);
+            }
+        });
+
+        renderKeycaps();
+    </script>
+</body>
+</html>
