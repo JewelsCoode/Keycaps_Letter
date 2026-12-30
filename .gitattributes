@@ -1,0 +1,4 @@
+# The offline download is generated from the same HTML, CSS and JS as the homepage.
+Keycaps/KeycapsLetter.html linguist-generated=true
+*.wav binary
+*.ttf binary

@@ -6,7 +6,9 @@
 
 Type a message, give each key its own color, and save the result as a PNG.
 
-**[Open Keycaps Letter](https://jewelscoode.github.io/Keycaps_Letter/)** · [Download the standalone HTML](https://github.com/JewelsCoode/Keycaps_Letter/raw/refs/heads/main/index.html)
+**HTML** · **CSS** · **JavaScript**
+
+**[Open Keycaps Letter](https://jewelscoode.github.io/Keycaps_Letter/)** · [Download the standalone HTML](https://github.com/JewelsCoode/Keycaps_Letter/raw/refs/heads/main/Keycaps/KeycapsLetter.html)
 
 </div>
 
@@ -44,16 +46,26 @@ Type a message, give each key its own color, and save the result as a PNG.
 
 ## Run offline
 
-Download [`index.html`](https://github.com/JewelsCoode/Keycaps_Letter/raw/refs/heads/main/index.html) and open it in a modern browser. The file includes the keycap renderer, styles, fonts, and press and release sounds. It works without a server, package installation, or build step.
+Download [`KeycapsLetter.html`](https://github.com/JewelsCoode/Keycaps_Letter/raw/refs/heads/main/Keycaps/KeycapsLetter.html) and open it in a browser. The file includes the styles, scripts, fonts, and key sounds.
 
-## Project files
+## How it works
 
-- [`index.html`](./index.html) is the GitHub Pages homepage and the source for future edits.
-- [`Keycaps/KeycapsLetter.html`](./Keycaps/KeycapsLetter.html) is an identical standalone copy for existing links and downloads. When updating the app, copy the new homepage to this path in the same commit.
-- [`Keycaps/`](./Keycaps/) also preserves the original artwork and sound files. The current app runs independently of those assets.
+| File | Role |
+| --- | --- |
+| [`index.html`](./index.html) | HTML for the typing canvas, settings, and PNG preview |
+| [`style.css`](./style.css) | CSS for layout, responsive controls, and keypress effects |
+| [`app.js`](./app.js) | JavaScript for input, editing, sound, motion, and export |
+| [`renderer.js`](./renderer.js) | JavaScript that draws each keycap and background with the Canvas API |
+| [`assets/`](./assets/) | SVG logo, DM Sans fonts, and separate WAV samples for pressing and releasing a key |
 
-GitHub Pages serves the root of the `main` branch at [jewelscoode.github.io/Keycaps_Letter](https://jewelscoode.github.io/Keycaps_Letter/).
+## Develop and publish
+
+GitHub Pages serves the root of `main` at [jewelscoode.github.io/Keycaps_Letter](https://jewelscoode.github.io/Keycaps_Letter/). The live site runs directly from the source files.
+
+Preview changes with a local HTTP server so the browser can load the audio samples. From the repository root, run `python3 -m http.server 8000` and open [localhost:8000](http://localhost:8000/).
+
+After editing the site, run `node tools/build-offline.mjs` to regenerate the [single-file download](./Keycaps/KeycapsLetter.html). Commit the generated file with the source changes. The packaging script uses only built-in Node.js modules.
 
 ## License
 
-The embedded DM Sans fonts include their SIL Open Font License in the HTML. No license has been selected for the application code.
+DM Sans is distributed under the [SIL Open Font License](./assets/fonts/OFL.txt). No license has been selected for the application code.
