@@ -1,3 +1,10 @@
+# Count the editable source files even when compact CSS or JS looks minified.
+index.html linguist-language=HTML linguist-detectable -linguist-generated
+style.css linguist-language=CSS linguist-detectable -linguist-generated
+app.js linguist-language=JavaScript linguist-detectable -linguist-generated
+renderer.js linguist-language=JavaScript linguist-detectable -linguist-generated
+tools/build-offline.mjs linguist-language=JavaScript linguist-detectable -linguist-generated
+
 # The offline download is generated from the same HTML, CSS and JS as the homepage.
 Keycaps/KeycapsLetter.html linguist-generated=true
 *.wav binary
