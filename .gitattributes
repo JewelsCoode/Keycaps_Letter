@@ -9,3 +9,5 @@ tools/build-offline.mjs linguist-language=JavaScript linguist-detectable -lingui
 Keycaps/KeycapsLetter.html linguist-generated=true
 *.wav binary
 *.ttf binary
+studio.js linguist-language=JavaScript linguist-detectable -linguist-generated
+motion.js linguist-language=JavaScript linguist-detectable -linguist-generated

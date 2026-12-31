@@ -8,17 +8,25 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="preload" as="font" href="assets/fonts/bold.ttf" crossorigin>
 <link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Keycaps Letter">
+<meta property="og:description" content="Make a tiny, playable letter with colorful keys and mechanical switch sounds.">
+<meta property="og:image" content="https://jewelscoode.github.io/Keycaps_Letter/assets/preview.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <canvas id="paper" aria-hidden="true"></canvas>
 <header>
 <h1><img src="assets/mark.svg" width="42" height="42" alt="">Keycaps Letter</h1>
 <div class="actions">
+<a id="star" href="https://github.com/JewelsCoode/Keycaps_Letter" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub"><svg viewBox="0 0 24 24" width="19" height="19"><path stroke="currentColor" fill="#ffdb75" stroke-width="1.8" stroke-linejoin="round" d="m12 2 3.1 6.5 7 1-5.1 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z"/></svg><span>Star on GitHub</span></a>
+<button id="studioBtn" aria-label="Studio"><img alt="" src="assets/poppy.svg" width="30"><span>Studio</span></button>
+<i class="divider"></i>
 <button class="square" id="undo" data-icon="undo" aria-label="Undo" title="Undo (Ctrl/⌘ Z)" disabled></button>
 <button class="square" id="redo" data-icon="redo" aria-label="Redo" title="Redo (Ctrl/⌘ Shift Z)" disabled></button>
 <i class="divider"></i>
 <button id="clear" data-icon="trash" aria-label="Clear canvas"><span>Clear</span></button>
-<button class="primary" id="save" data-icon="download" aria-label="Save PNG">Save<span> PNG</span></button>
+<button id="shareBtn" aria-label="Share message"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M10 14l4-4M8 10l-3 3a4.25 4.25 0 006 6l3-3M16 14l3-3a4.25 4.25 0 00-6-6l-3 3"/></svg><span>Share</span></button>
+<button class="primary" id="save" data-icon="download" aria-label="Export">Export</button>
 </div>
 </header>
 <main id="stage" aria-label="Keycap canvas">
@@ -77,12 +85,52 @@
 <h3>Insert a special key</h3><div class="row" id="special"></div>
 </dialog>
 <dialog id="export">
-<div class="dialogtop"><h2>PNG preview</h2><button class="square" id="exitExport" data-icon="close" aria-label="Close preview"></button></div>
+<div class="dialogtop"><h2>Export</h2><button class="square" id="exitExport" data-icon="close" aria-label="Close preview"></button></div>
+<div class="chips"><button class="chip" id="png" aria-pressed="true">PNG</button><button class="chip" id="clearPng">Transparent</button><button class="chip" id="gif">GIF</button><button class="chip" id="movie">Video</button></div>
+<p id="job" role="status" hidden></p><video id="movieView" hidden loop controls playsinline></video>
 <img id="result" alt="Your finished keycap lettering">
 <div class="dialogtop"><span id="dimensions"></span><a id="download" data-icon="download" download="keycaps-letter.png">Download PNG</a></div>
+</dialog>
+<dialog id="studio" class="wide">
+ <div class="dialogtop"><h2>Keycap Studio</h2><button class="square" data-dismiss data-icon="close" aria-label="Close Studio"></button></div>
+ <div class="chips tabs"><button class="chip" data-page="design">Design</button><button class="chip" data-page="gallery">Gallery</button><button class="chip" data-page="practice">Typing test</button></div>
+ <section id="design">
+ <div class="poppy"><img src="assets/poppy.svg" width="68" alt="Poppy the cat"><div><h3>Meet Poppy</h3>Try typing <b>meow</b> or <b>rainbow</b> on your canvas.</div></div>
+ <div class="chips"><button id="paws" class="chip">Paw taps</button><button class="chip" id="glow">RGB glow</button></div>
+ <h3>Palette</h3><div id="sets" class="tiles"></div>
+ <h3>Key artwork</h3><p id="artHelp"></p>
+ <div class="chips"><button class="chip" id="paintArt">Add image</button><button class="chip" id="noArt">Remove image</button><input id="artFile" type="file" accept="image/jpeg,image/webp,image/png" hidden></div>
+ <h3>Switch sounds</h3><div class="chips" id="packs"></div>
+ <div class="chips"><button id="localSound" class="chip">Add a click sound</button><input hidden type="file" id="soundFile" accept="audio/wav,audio/mpeg,audio/ogg"><small id="soundStatus">MP3, WAV or OGG · up to 2 seconds</small></div>
+ <p class="fine">Uploaded files stay in this tab and are left out of share links.</p>
+ </section>
+ <section id="gallery" hidden>
+ <h3>Community gallery</h3><p>Remix a design, then share your own letter for review. Submissions are public GitHub issues.</p>
+ <div class="tiles" id="examples"></div><div id="community" class="tiles"></div><p id="galleryStatus" class="fine"></p>
+ <button class="primary" id="submitDesign">Submit my design</button>
+ </section>
+ <section id="practice" hidden>
+ <div class="dialogtop"><h3 id="practiceTitle">Daily challenge</h3><button id="nextTest" class="chip">New practice</button></div>
+ <p>Type the phrase exactly. The clock starts with your first letter. Fix mistakes with Backspace.</p>
+ <div id="prompt"></div><input id="testText" type="text" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="Typing test" placeholder="Start typing here">
+ <p id="stats" aria-live="polite"></p><div class="chips"><button id="retry" class="chip">Retry</button><button id="daily" class="chip">Daily challenge</button></div>
+ </section>
+ <p id="feedback" role="status"></p>
+</dialog>
+<dialog id="sharing">
+ <div class="dialogtop"><h2>Share your letter</h2><button data-dismiss data-icon="close" class="square" aria-label="Close sharing"></button></div>
+ <p>Anyone with this link can read and remix the lettering. The link includes your text, colors, and effects. Uploaded images and sounds stay private.</p>
+ <input type="text" id="letterLink" readonly aria-label="Message link">
+ <div class="chips"><button id="copyLink" class="primary">Copy link</button><button id="nativeShare" class="chip">Share…</button></div><small id="copied" role="status"></small>
+</dialog>
+<dialog id="receive">
+ <img src="assets/poppy.svg" alt="Poppy" width="96"><h2>A letter for you</h2><p>Watch the keys type out a message, then write one back.</p>
+ <div class="chips"><button id="reveal" class="primary">Play letter</button><button class="chip" id="quiet">Open quietly</button></div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script src="renderer.js"></script>
 <script src="app.js"></script>
+<script src="motion.js"></script>
+<script src="studio.js"></script>
 </body>
 </html>
